@@ -32,9 +32,14 @@ if ($action == 'check_in') {
     $filePath = '../uploads/' . $imageName;
     file_put_contents($filePath, base64_decode($image));
 
-    // Determine status (Late logic - e.g., after 9:00 AM)
+    // Get Work Start Time from Settings
+    $settings = $conn->query("SELECT work_start_time FROM settings LIMIT 1")->fetch_assoc();
+    $work_start_time = isset($settings['work_start_time']) ? $settings['work_start_time'] : '09:00:00';
+
+    // Determine status
     $status = 'present';
-    if (date('H') >= 9) {
+    $current_time = date('H:i:s');
+    if ($current_time > $work_start_time) {
         $status = 'late';
     }
 

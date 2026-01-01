@@ -54,26 +54,30 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Time Attendance</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #f8f9fa; display: flex; align-items: center; justify-content: center; height: 100vh; }
-        .login-card { width: 100%; max-width: 400px; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); background: white; }
-    </style>
+    <link href="assets/css/style.css" rel="stylesheet">
 </head>
 <body>
-    <div class="login-card">
-        <h3 class="text-center mb-4">เข้าสู่ระบบลงเวลา</h3>
-        <?php if($error) { echo "<div class='alert alert-danger'>$error</div>"; } ?>
-        <form method="post">
-            <div class="mb-3">
-                <label for="username" class="form-label">ชื่อผู้ใช้</label>
-                <input type="text" class="form-control" id="username" name="username" required>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h3>ลงเวลาทำงาน</h3>
+                <p>ระบบบันทึกเวลาด้วย GPS สำหรับพนักงาน</p>
             </div>
-            <div class="mb-3">
-                <label for="password" class="form-label">รหัสผ่าน</label>
-                <input type="password" class="form-control" id="password" name="password" required>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">เข้าสู่ระบบ</button>
-        </form>
+            
+            <?php if($error) { echo "<div class='alert alert-danger py-2'>$error</div>"; } ?>
+            
+            <form method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label text-muted small">ชื่อผู้ใช้</label>
+                    <input type="text" class="form-control form-control-lg" id="username" name="username" required placeholder="Username">
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label text-muted small">รหัสผ่าน</label>
+                    <input type="password" class="form-control form-control-lg" id="password" name="password" required placeholder="Password">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-lg">เข้าสู่ระบบ</button>
+            </form>
+        </div>
     </div>
 </body>
 </html>

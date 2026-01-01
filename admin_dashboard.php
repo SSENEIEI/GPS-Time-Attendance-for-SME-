@@ -20,7 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_settings'])) {
     $lat = $_POST['lat'];
     $lng = $_POST['lng'];
     $radius = $_POST['radius'];
-    $conn->query("UPDATE settings SET company_lat = $lat, company_lng = $lng, allowed_radius_meters = $radius");
+    $start_time = $_POST['work_start_time'];
+    $end_time = $_POST['work_end_time'];
+    
+    $conn->query("UPDATE settings SET company_lat = $lat, company_lng = $lng, allowed_radius_meters = $radius, work_start_time = '$start_time', work_end_time = '$end_time'");
     $success_msg = "Settings updated!";
 }
 
@@ -74,30 +77,49 @@ $settings = $conn->query("SELECT * FROM settings LIMIT 1")->fetch_assoc();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="assets/css/style.css" rel="stylesheet">
 </head>
 <body>
-    <nav class="navbar navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white mb-4">
         <div class="container">
-            <span class="navbar-brand mb-0 h1">HR Admin Dashboard</span>
-            <div class="d-flex align-items-center text-white">
-                <a href="manage_employees.php" class="btn btn-sm btn-outline-light me-3">จัดการพนักงาน</a>
-                <span class="me-3">Admin</span>
-                <a href="logout.php" class="btn btn-sm btn-light text-dark">Logout</a>
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-building text-primary me-2"></i>HR Admin
+            </a>
+            <div class="d-flex align-items-center">
+                <a href="manage_employees.php" class="btn btn-outline-primary btn-sm me-3">
+                    <i class="bi bi-people me-1"></i>จัดการพนักงาน
+                </a>
+                <div class="d-none d-md-block me-3 text-end">
+                    <div class="fw-bold text-dark">Administrator</div>
+                    <div class="small text-muted">HR Department</div>
+                </div>
+                <a href="logout.php" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
             </div>
         </div>
     </nav>
 
-    <div class="container">
-        <?php if(isset($success_msg)) echo "<div class='alert alert-success'>$success_msg</div>"; ?>
-        <?php if(isset($error_msg)) echo "<div class='alert alert-danger'>$error_msg</div>"; ?>
+    <div class="container pb-5">
+        <?php if(isset($success_msg)) echo "<div class='alert alert-success shadow-sm border-0'>$success_msg</div>"; ?>
+        <?php if(isset($error_msg)) echo "<div class='alert alert-danger shadow-sm border-0'>$error_msg</div>"; ?>
 
         <div class="row">
             <!-- Attendance Today -->
-            <div class="col-md-8">
-                <div class="card mb-4">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">การลงเวลาวันนี้ (<?php echo date('d/m/Y'); ?>) <span id="realtime-clock" class="badge bg-primary ms-2">00:00:00</span></h5>
-                        <a href="export_report.php" class="btn btn-success btn-sm">Export Excel</a>
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                        <div class="d-flex align-items-center">
+                            <h5 class="mb-0 me-3">การลงเวลาวันนี้</h5>
+                            <span class="badge bg-light text-dark border">
+                                <i class="bi bi-calendar me-1"></i><?php echo date('d/m/Y'); ?>
+                            </span>
+                            <span id="realtime-clock" class="badge bg-primary ms-2">00:00:00</span>
+                        </div>
+                        <a href="export_report.php" class="btn btn-success btn-sm">
+                            <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+                        </a>
                     </div>
                     <div class="card-body">
                         <table class="table table-bordered">
@@ -178,10 +200,11 @@ $settings = $conn->query("SELECT * FROM settings LIMIT 1")->fetch_assoc();
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0">ตั้งค่าพิกัดบริษัท</h5>
+                        <h5 class="mb-0">ตั้งค่าระบบ</h5>
                     </div>
                     <div class="card-body">
                         <form method="post">
+                            <h6 class="text-primary mb-3"><i class="bi bi-geo-alt me-1"></i>พิกัดบริษัท</h6>
                             <div class="mb-3">
                                 <label class="form-label">Latitude</label>
                                 <input type="text" name="lat" class="form-control" value="<?php echo $settings['company_lat']; ?>" required>
@@ -194,7 +217,19 @@ $settings = $conn->query("SELECT * FROM settings LIMIT 1")->fetch_assoc();
                                 <label class="form-label">รัศมีที่อนุญาต (เมตร)</label>
                                 <input type="number" name="radius" class="form-control" value="<?php echo $settings['allowed_radius_meters']; ?>" required>
                             </div>
-                            <button type="submit" name="update_settings" class="btn btn-primary w-100">บันทึก</button>
+                            
+                            <hr>
+                            <h6 class="text-primary mb-3"><i class="bi bi-clock me-1"></i>เวลาทำงาน</h6>
+                            <div class="mb-3">
+                                <label class="form-label">เวลาเข้างาน (สายหลังเวลานี้)</label>
+                                <input type="time" name="work_start_time" class="form-control" value="<?php echo isset($settings['work_start_time']) ? $settings['work_start_time'] : '09:00'; ?>" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">เวลาเลิกงาน</label>
+                                <input type="time" name="work_end_time" class="form-control" value="<?php echo isset($settings['work_end_time']) ? $settings['work_end_time'] : '18:00'; ?>" required>
+                            </div>
+
+                            <button type="submit" name="update_settings" class="btn btn-primary w-100">บันทึกการตั้งค่า</button>
                         </form>
                         <div class="mt-3">
                             <small class="text-muted">

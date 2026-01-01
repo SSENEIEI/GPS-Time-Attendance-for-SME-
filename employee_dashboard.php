@@ -34,75 +34,112 @@ $leaves = $leave_query->get_result();
     <title>Employee Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="assets/css/style.css" rel="stylesheet">
     <style>
-        #camera-preview { width: 100%; max-width: 400px; height: auto; border-radius: 10px; display: none; }
         #map-status { font-weight: bold; }
-        .status-ok { color: green; }
-        .status-fail { color: red; }
+        .status-ok { color: var(--success-color); font-weight: 600; }
+        .status-fail { color: var(--danger-color); font-weight: 600; }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-dark bg-primary mb-4">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white mb-4">
         <div class="container">
-            <span class="navbar-brand mb-0 h1">Time Attendance</span>
-            <div class="d-flex align-items-center text-white">
-                <span class="me-3"><?php echo $_SESSION['full_name']; ?></span>
-                <a href="logout.php" class="btn btn-sm btn-light text-primary">Logout</a>
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-clock-history text-primary me-2"></i>Time Attendance
+            </a>
+            <div class="d-flex align-items-center">
+                <div class="d-none d-md-block me-3 text-end">
+                    <div class="fw-bold text-dark"><?php echo $_SESSION['full_name']; ?></div>
+                    <div class="small text-muted">พนักงาน</div>
+                </div>
+                <a href="logout.php" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
             </div>
         </div>
     </nav>
 
-    <div class="container">
-        <ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
+    <div class="container pb-5">
+        <ul class="nav nav-pills mb-4 justify-content-center" id="myTab" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="checkin-tab" data-bs-toggle="tab" data-bs-target="#checkin" type="button" role="tab">ลงเวลาเข้างาน</button>
+                <button class="nav-link active rounded-pill px-4" id="checkin-tab" data-bs-toggle="tab" data-bs-target="#checkin" type="button" role="tab">
+                    <i class="bi bi-geo-alt me-2"></i>ลงเวลา
+                </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="leave-tab" data-bs-toggle="tab" data-bs-target="#leave" type="button" role="tab">ลางาน</button>
+                <button class="nav-link rounded-pill px-4" id="leave-tab" data-bs-toggle="tab" data-bs-target="#leave" type="button" role="tab">
+                    <i class="bi bi-calendar-plus me-2"></i>ขอลางาน
+                </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">ประวัติการลา</button>
+                <button class="nav-link rounded-pill px-4" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">
+                    <i class="bi bi-clock-history me-2"></i>ประวัติ
+                </button>
             </li>
         </ul>
 
         <div class="tab-content" id="myTabContent">
             <!-- Check-in Tab -->
             <div class="tab-pane fade show active" id="checkin" role="tabpanel">
-                <div class="card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">ลงเวลาทำงาน (<?php echo date('d/m/Y'); ?>)</h5>
-                        <h3 id="realtime-clock" class="text-primary my-3">00:00:00</h3>
-                        
-                        <div id="location-info" class="alert alert-secondary mt-3">
-                            กำลังระบุตำแหน่ง GPS...
-                        </div>
+                <div class="row justify-content-center">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="card shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <h6 class="text-muted text-uppercase letter-spacing-1 mb-2">เวลาปัจจุบัน</h6>
+                                <div id="realtime-clock" class="clock-display mb-2">00:00:00</div>
+                                <div class="text-muted mb-3"><i class="bi bi-calendar-event me-2"></i><?php echo date('d/m/Y'); ?></div>
+                                
+                                <div class="badge bg-light text-secondary border mb-4 px-3 py-2 rounded-pill">
+                                    <i class="bi bi-briefcase me-1"></i> เวลางาน: 
+                                    <span class="text-dark fw-bold">
+                                        <?php echo isset($settings['work_start_time']) ? substr($settings['work_start_time'], 0, 5) : '09:00'; ?> - 
+                                        <?php echo isset($settings['work_end_time']) ? substr($settings['work_end_time'], 0, 5) : '18:00'; ?>
+                                    </span>
+                                </div>
 
-                        <div class="mb-3">
-                            <video id="camera-preview" autoplay playsinline></video>
-                            <canvas id="canvas" style="display:none;"></canvas>
-                            <img id="photo-preview" style="display:none; width: 100%; max-width: 400px; border-radius: 10px;" />
-                        </div>
+                                <div id="location-info" class="alert alert-light border mb-4 d-flex align-items-center justify-content-center">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                                    <span>กำลังระบุตำแหน่ง GPS...</span>
+                                </div>
 
-                        <?php if (!$attendance): ?>
-                            <div class="mb-3 text-start">
-                                <label for="remark" class="form-label">หมายเหตุ (ถ้ามี)</label>
-                                <input type="text" class="form-control" id="remark" placeholder="เช่น เข้าไซต์งานลูกค้า, ทำงานที่บ้าน">
+                                <div class="camera-container mb-4">
+                                    <video id="camera-preview" autoplay playsinline></video>
+                                    <canvas id="canvas" style="display:none;"></canvas>
+                                    <img id="photo-preview" style="display:none; width: 100%; border-radius: 12px;" />
+                                </div>
+
+                                <?php if (!$attendance): ?>
+                                    <div class="mb-3 text-start">
+                                        <label for="remark" class="form-label small text-muted">หมายเหตุ (ถ้ามี)</label>
+                                        <input type="text" class="form-control bg-light border-0" id="remark" placeholder="เช่น เข้าไซต์งานลูกค้า, ทำงานที่บ้าน">
+                                    </div>
+                                    <button id="btn-checkin" class="btn btn-primary btn-lg w-100 py-3 shadow-sm" disabled>
+                                        <i class="bi bi-fingerprint me-2"></i> เช็คชื่อเข้างาน
+                                    </button>
+                                <?php elseif ($attendance['check_out_time'] == null): ?>
+                                    <div class="alert alert-success bg-success bg-opacity-10 border-success border-opacity-25 text-success mb-4">
+                                        <i class="bi bi-check-circle-fill me-2"></i>เข้างานเมื่อ: <strong><?php echo date('H:i', strtotime($attendance['check_in_time'])); ?></strong>
+                                    </div>
+                                    <button id="btn-checkout" class="btn btn-warning btn-lg w-100 py-3 text-white shadow-sm">
+                                        <i class="bi bi-box-arrow-right me-2"></i> ลงเวลาออกงาน
+                                    </button>
+                                <?php else: ?>
+                                    <div class="card bg-light border-0 p-3 mb-3">
+                                        <div class="row text-center">
+                                            <div class="col-6 border-end">
+                                                <small class="text-muted d-block">เวลาเข้า</small>
+                                                <span class="fw-bold text-success"><?php echo date('H:i', strtotime($attendance['check_in_time'])); ?></span>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">เวลาออก</small>
+                                                <span class="fw-bold text-danger"><?php echo date('H:i', strtotime($attendance['check_out_time'])); ?></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-secondary btn-lg w-100" disabled>ลงเวลาเรียบร้อยแล้ว</button>
+                                <?php endif; ?>
                             </div>
-                            <button id="btn-checkin" class="btn btn-success btn-lg w-100" disabled>
-                                <i class="bi bi-geo-alt-fill"></i> เช็คชื่อเข้างาน
-                            </button>
-                        <?php elseif ($attendance['check_out_time'] == null): ?>
-                            <div class="alert alert-success">เข้างานเมื่อ: <?php echo $attendance['check_in_time']; ?></div>
-                            <button id="btn-checkout" class="btn btn-warning btn-lg w-100">
-                                <i class="bi bi-box-arrow-right"></i> ลงเวลาออกงาน
-                            </button>
-                        <?php else: ?>
-                            <div class="alert alert-success">
-                                เข้างาน: <?php echo $attendance['check_in_time']; ?><br>
-                                ออกงาน: <?php echo $attendance['check_out_time']; ?>
-                            </div>
-                            <button class="btn btn-secondary btn-lg w-100" disabled>ลงเวลาเรียบร้อยแล้ว</button>
-                        <?php endif; ?>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -347,7 +384,9 @@ $leaves = $leave_query->get_result();
         function updateClock() {
             const now = new Date();
             const timeString = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            document.getElementById('realtime-clock').innerText = timeString;
+            if(document.getElementById('realtime-clock')) {
+                document.getElementById('realtime-clock').innerText = timeString;
+            }
         }
         setInterval(updateClock, 1000);
         updateClock();
